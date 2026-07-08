@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сюрприз на 20 дней</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #fdf6f0; }
+        .content { max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 20px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        .locked { color: #e67e22; font-size: 1.2em; }
+        .unlocked { color: #27ae60; }
+        .day-num { font-size: 3em; font-weight: bold; color: #8e44ad; }
+        .message { font-size: 1.3em; margin: 20px 0; }
+    </style>
+</head>
+<body>
+<div class="content" id="app">
+    <h1>🍫 Дни до дембеля!</h1>
+    <div id="result"></div>
+</div>
+
+<script>
+    // ------------------------------------------------
+    // 1. УКАЖИ ДАТУ, КОГДА ОТДАЕШЬ ПОДАРОК (День 1)
+    const START_DATE = new Date('2026-07-09T00:00:00'); // ГГГГ-ММ-ДД
+    const TOTAL_DAYS = 20;
+
+    // 2. НАПИШИ ТЕКСТЫ СЮРПРИЗОВ НА КАЖДЫЙ ДЕНЬ (от 1 до 20)
+    const surprises = [
+        "❤️ Привет, любимая! Сегодня твой первый день...",
+        "🎉 День 2: Ты справишься!",
+        // ... и так до 20 (можешь написать свои признания, смешные истории или ссылки на видео)
+        "🎁 День 20: ПОЗДРАВЛЯЮ! Ты свободна! Люблю тебя!"
+    ];
+    // ------------------------------------------------
+
+    // Функция получения номера дня с начала отсчета
+    function getCurrentDay() {
+        const now = new Date();
+        // Обнуляем время, чтобы считать полные дни
+        now.setHours(0,0,0,0);
+        const start = new Date(START_DATE);
+        start.setHours(0,0,0,0);
+        
+        const diff = Math.floor((now - start) / (1000 * 60 * 60 * 24));
+        return diff + 1; // День 1 = разница 0, поэтому +1
+    }
+
+    // Получаем номер шоколадки из QR-кода (например, ?day=5)
+    const params = new URLSearchParams(window.location.search);
+    const requestedDay = parseInt(params.get('day'), 10);
+
+    const currentDay = getCurrentDay();
+    const container = document.getElementById('result');
+
+    // Проверка на ошибки в QR-коде
+    if (!requestedDay  requestedDay < 1  requestedDay > TOTAL_DAYS) {
+        container.innerHTML = <p class="locked">❌ Это недействительный QR-код. Отсканируй другой.</p>;
+    } 
+    // Если день шоколадки уже наступил или наступил сегодня
+    else if (requestedDay <= currentDay) {
+        const text = surprises[requestedDay - 1] || Сюрприз на день ${requestedDay}!;
+        container.innerHTML = 
+            <div class="unlocked">
+                <div class="day-num">День ${requestedDay}</div>
+                <div class="message">${text}</div>
+                <p style="color:gray; font-size:0.8em;">✅ Разблокировано! Ты на дне №${currentDay}</p>
+            </div>
+        ;
+    } 
+    // Если день еще не наступил (заглядывает в будущее)
+    else {
+        const daysLeft = requestedDay - currentDay;
+        container.innerHTML = 
+            <div class="locked">
+                <div class="day-num">🔒 День ${requestedDay}</div>
+                <p>Эта шоколадка откроется <strong>через ${daysLeft} дней</strong>.</p>
+                <p style="color:#95a5a6;">Сегодня ты можешь открыть шоколадку №${currentDay}</p>
+                <p style="font-size:0.9em; margin-top:20px;">Не торопись, растягивай удовольствие! 😉</p>
+            </div>
+        ;
+    }
+
+    // Бонус: если она уже прошла все 20 дней, показываем финал
+    if (currentDay > TOTAL_DAYS) {
+        container.innerHTML += <p style="color:gold; font-size:2em;">🎊 Ты это сделала! Свобода!!!</p>;
+    }
+</script>
+</body>
+</html>
